@@ -1,0 +1,102 @@
+# Build Astro puis déploiement par rsync/SSH sur l'hébergement Infomaniak.
+#
+# - Chaque push sur `main` → préprod (preprod.jardin-public.fr, non indexée).
+# - Production (jardin-public.fr) → lancement manuel : onglet Actions → « Déploiement »
+#   → « Run workflow » → cible « production ».
+#
+# Secrets requis (Settings → Secrets and variables → Actions) :
+#   INFOMANIAK_HOST, INFOMANIAK_USER, INFOMANIAK_PATH (dossier de prod),
+#   INFOMANIAK_SSH_KEY, INFOMANIAK_KNOWN_HOSTS
+# Le dossier de préprod est déduit : INFOMANIAK_PATH + "-preprod".
+
+name: Déploiement
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      cible:
+        description: "Où déployer"
+        type: choice
+        options: [preprod, production]
+        default: preprod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploiement-${{ inputs.cible || 'preprod' }}
+  cancel-in-progress: false
+
+jobs:
+  deploiement:
+    name: Build et déploiement (${{ inputs.cible || 'preprod' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CIBLE: ${{ inputs.cible || 'preprod' }}
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Build (astro check + astro build)
+        run: npm run build
+        env:
+          PUBLIC_SITE_ENV: ${{ env.CIBLE }}
+
+      - name: "Préprod : interdire l'indexation"
+        if: env.CIBLE == 'preprod'
+        run: |
+          printf '\n# Préprod : ne pas indexer\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> dist/.htaccess
+
+      - name: Vérifier le build
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+          if grep -rl "/keystatic" dist --include=*.html; then echo "L'admin Keystatic ne doit pas être dans le build"; exit 1; fi
+
+      - name: Préparer la clé SSH
+        env:
+          SSH_KEY: ${{ secrets.INFOMANIAK_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.INFOMANIAK_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # tr -d '\r' : les secrets copiés depuis Windows peuvent contenir des fins de ligne CRLF
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Déployer (rsync)
+        env:
+          DEPLOY_HOST: ${{ secrets.INFOMANIAK_HOST }}
+          DEPLOY_USER: ${{ secrets.INFOMANIAK_USER }}
+          DEPLOY_PATH: ${{ secrets.INFOMANIAK_PATH }}
+        run: |
+          if [ "$CIBLE" = "production" ]; then DEST="$DEPLOY_PATH"; else DEST="${DEPLOY_PATH}-preprod"; fi
+
+          # Garde-fou : rsync --delete vide le dossier cible. On refuse tout autre chemin.
+          case "$DEST" in
+            /home/clients/*/jardin-public|/home/clients/*/jardin-public-preprod) ;;
+            *) echo "Chemin de déploiement inattendu : refus."; exit 1 ;;
+          esac
+
+          rsync -rltz --delete --chmod=D755,F644 \
+            --filter='P .well-known/' \
+            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEST/"
+
+      - name: Nettoyer la clé
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
