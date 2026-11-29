@@ -1,0 +1,86 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  surtitre?: string | null;
+  titre?: string | null;
+  lien?: string | null;
+  libelleBouton?: string | null;
+  image?: { image?: ImageMetadata | null; alt: string } | null;
+}
+
+const { surtitre, titre, lien, libelleBouton, image } = Astro.props;
+---
+
+{titre && (
+  <section class="article" aria-labelledby="article-titre">
+    <div class="article__texte">
+      {surtitre && <p class="article__surtitre">{surtitre}</p>}
+      <h2 id="article-titre" class="article__titre titre">
+        {titre}
+      </h2>
+      {lien && (
+        <a href={lien} class="bouton bouton--clair">
+          {libelleBouton || "Lire"}
+          <span class="visuellement-cache"> : {titre}</span>
+        </a>
+      )}
+    </div>
+    {image?.image && (
+      <Image
+        src={image.image}
+        alt={image.alt}
+        widths={[600, 900, 1200, 1800]}
+        sizes="(min-width: 48rem) 52vw, 100vw"
+        loading="lazy"
+        class="article__image"
+      />
+    )}
+  </section>
+)}
+
+<style>
+  .article {
+    display: grid;
+    grid-template-columns: 47.85fr 52.15fr;
+    background: var(--couleur-sauge-claire);
+  }
+
+  .article__texte {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--espace-l);
+    padding: var(--espace-xl) var(--marge) clamp(4rem, 8.5vw, 9rem);
+    padding-inline-end: var(--espace-l);
+  }
+
+  .article__surtitre {
+    margin-block-end: calc(var(--espace-l) * -1 + var(--espace-s));
+    font-size: var(--texte-bouton);
+  }
+
+  .article__titre {
+    max-inline-size: 12em;
+    font-size: var(--titre-s);
+  }
+
+  .article__image {
+    inline-size: 100%;
+    block-size: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  @media (max-width: 48rem) {
+    .article {
+      grid-template-columns: 1fr;
+    }
+
+    .article__texte {
+      padding-inline: var(--marge);
+    }
+  }
+</style>

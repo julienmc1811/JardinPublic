@@ -1,0 +1,184 @@
+---
+/**
+ * Liste des services en accordéon, sans JavaScript : éléments <details> natifs.
+ * L'attribut `name` commun fait qu'un seul service est ouvert à la fois.
+ * Un service sans description ni prestations n'est pas dépliable : il renvoie vers la page Services.
+ */
+import FlecheDroite from "../../assets/icones/fleche-droite.svg";
+import FlecheHaut from "../../assets/icones/fleche-haut.svg";
+
+interface Service {
+  titre: string;
+  slogan?: string | null;
+  description?: string | null;
+  prestations: string[];
+}
+
+interface Props {
+  services: Service[];
+  bouton?: { libelle: string; lien: string } | null;
+}
+
+const { services, bouton } = Astro.props;
+const aDuContenu = (s: Service) => Boolean(s.description?.trim()) || s.prestations.length > 0;
+const premierOuvert = services.findIndex(aDuContenu);
+---
+
+<section class="services conteneur" aria-labelledby="services-titre">
+  <h2 id="services-titre" class="visuellement-cache">
+    Services
+  </h2>
+
+  <div class="services__liste">
+    {services.map((service, i) =>
+      aDuContenu(service) ? (
+        <details class="service" name="services" open={i === premierOuvert}>
+          <summary class="service__ligne">
+            <h3 class="service__titre">{service.titre}</h3>
+            {service.slogan && <p class="service__slogan">{service.slogan}</p>}
+            <FlecheDroite class="service__icone service__icone--ferme" aria-hidden="true" />
+            <FlecheHaut class="service__icone service__icone--ouvert" aria-hidden="true" />
+          </summary>
+          <div class="service__contenu">
+            {service.description && <p class="service__description">{service.description}</p>}
+            {service.prestations.length > 0 && (
+              <div>
+                <p class="service__surtitre">Services</p>
+                <ul class="service__prestations" role="list">
+                  {service.prestations.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </details>
+      ) : (
+        <a class="service service__ligne service--lien" href="/services/">
+          <h3 class="service__titre">{service.titre}</h3>
+          {service.slogan && <p class="service__slogan">{service.slogan}</p>}
+          <FlecheDroite class="service__icone" aria-hidden="true" />
+        </a>
+      ),
+    )}
+  </div>
+
+  {bouton && (
+    <a href={bouton.lien} class="bouton bouton--sombre services__bouton">
+      {bouton.libelle}
+    </a>
+  )}
+</section>
+
+<style>
+  .services__liste {
+    display: grid;
+  }
+
+  .service {
+    display: block;
+    border-block-end: 1px solid var(--trait);
+    color: var(--texte-secondaire);
+    text-decoration: none;
+    transition:
+      background-color var(--transition),
+      color var(--transition);
+
+    &[open] {
+      border-block-end-color: transparent;
+      border-radius: var(--rayon);
+      background: var(--couleur-encre);
+      color: var(--couleur-creme);
+    }
+  }
+
+  .service__ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--espace-m);
+    padding: clamp(1.25rem, 2.2vw, 2.1rem) var(--espace-m);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover .service__titre {
+      color: var(--texte);
+    }
+  }
+
+  .service[open] .service__ligne:hover .service__titre {
+    color: var(--couleur-creme);
+  }
+
+  .service__titre {
+    font-size: var(--texte-l);
+    line-height: 1.1;
+    transition: color var(--transition);
+  }
+
+  .service__slogan {
+    font-size: var(--texte-s);
+  }
+
+  .service__icone {
+    inline-size: 1.4rem;
+    align-self: center;
+  }
+
+  .service__icone--ouvert,
+  .service[open] .service__icone--ferme {
+    display: none;
+  }
+
+  .service[open] .service__icone--ouvert {
+    display: block;
+  }
+
+  .service__contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espace-m);
+    padding: 0 var(--espace-m) var(--espace-l);
+  }
+
+  .service__description {
+    max-inline-size: 20em;
+    font-size: var(--texte-s);
+    line-height: 1.4;
+  }
+
+  .service__surtitre {
+    margin-block-end: var(--espace-s);
+    color: var(--couleur-sauge);
+    font-size: var(--texte-s);
+  }
+
+  .service__prestations {
+    padding: 0;
+    list-style: none;
+    font-size: var(--texte-xs);
+    line-height: var(--interligne-liste);
+  }
+
+  .services__bouton {
+    margin-block-start: clamp(3rem, 4.6vw, 5rem);
+  }
+
+  @media (max-width: 48rem) {
+    .service__ligne {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .service__slogan {
+      grid-row: 2;
+    }
+
+    .service__contenu {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

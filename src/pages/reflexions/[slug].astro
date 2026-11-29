@@ -24,14 +24,16 @@ const og = ogSrc ? await getImage({ src: ogSrc, width: 1200, format: "jpg" }) : 
   ogImage={og?.src}
   noindex={data.seo.noindex}
 >
-  <article>
-    <h1>{data.titre}</h1>
-    <p>
-      <time datetime={data.date.toISOString().slice(0, 10)}>{fmt.format(data.date)}</time> · {data.auteur}
-    </p>
-    {data.image?.image && (
-      <Image src={data.image.image} alt={data.image.alt} widths={[640, 1024, 1600]} sizes="100vw" />
-    )}
-    <Content />
-  </article>
+  <div class="page conteneur">
+    <article>
+      <h1>{data.titre}</h1>
+      <p>
+        <time datetime={data.date.toISOString().slice(0, 10)}>{fmt.format(data.date)}</time> · {data.auteur}
+      </p>
+      {data.image?.image && (
+        <Image src={data.image.image} alt={data.image.alt} widths={[640, 1024, 1600]} sizes="100vw" />
+      )}
+      <Content />
+    </article>
+  </div>
 </BaseLayout>

@@ -1,15 +1,41 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/accueil/Hero.astro";
+import GrilleRealisations from "../components/accueil/GrilleRealisations.astro";
+import Services from "../components/accueil/Services.astro";
+import ArticleMisEnAvant from "../components/accueil/ArticleMisEnAvant.astro";
+import { getAccueil, getRealisationsAccueil } from "../lib/contenu";
+
+const accueil = await getAccueil();
+const projets = await getRealisationsAccueil();
 ---
 
 <BaseLayout
-  title="Jardin Public"
-  description="Nous aidons à cultiver des présences singulières et engagées dans l'espace public numérique, en conscience de leur impact sur le vivant."
+  title={accueil.seo.titre || "Jardin Public"}
+  description={accueil.seo.description || undefined}
+  noindex={accueil.seo.noindex}
 >
-  <h1>Jardin Public</h1>
-  <p>
-    Nous aidons à cultiver des présences singulières et engagées dans l'espace public numérique, en conscience
-    de leur impact sur le vivant.
-  </p>
-  <!-- TODO : singleton Keystatic « Accueil » -->
+  <Hero accroche={accueil.accroche} />
+
+  <div class="accueil">
+    <p class="manifeste titre conteneur">{accueil.manifeste}</p>
+    {projets.length > 0 && <GrilleRealisations projets={projets} />}
+    {accueil.services.length > 0 && <Services services={accueil.services} bouton={accueil.boutonServices} />}
+  </div>
+
+  {accueil.article && <ArticleMisEnAvant {...accueil.article} />}
 </BaseLayout>
+
+<style>
+  .accueil {
+    display: grid;
+    gap: clamp(4rem, 9.5vw, 11rem);
+    padding-block: clamp(5rem, 14.5vw, 15.5rem) clamp(4rem, 7vw, 7.5rem);
+  }
+
+  .manifeste {
+    max-inline-size: calc(18.6em + 2 * var(--marge));
+    margin-inline: 0;
+    font-size: var(--titre-xl);
+  }
+</style>

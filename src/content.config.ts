@@ -22,7 +22,7 @@ const realisations = defineCollection({
     z.object({
       titre: z.string(),
       client: z.string(),
-      annee: z.number().int(),
+      annee: z.number().int().nullish(),
       chapo: z.string().nullish(),
       couverture: z.object({
         image: image(),
@@ -40,6 +40,7 @@ const realisations = defineCollection({
       lien: z.url().nullish(),
       tags: z.array(z.string()).default([]),
       misEnAvant: z.boolean().default(false),
+      ordreAccueil: z.number().int().nullish(),
       brouillon: z.boolean().default(false),
       seo: seo(image),
     }),
@@ -65,4 +66,50 @@ const reflexions = defineCollection({
     }),
 });
 
-export const collections = { realisations, reflexions };
+/** Singletons Keystatic (un fichier YAML chacun dans src/content/singletons/). */
+const singleton = (nom: string) => glob({ pattern: `${nom}.yaml`, base: "./src/content/singletons" });
+
+const accueil = defineCollection({
+  loader: singleton("accueil"),
+  schema: ({ image }) =>
+    z.object({
+      accroche: z.string().nullish(),
+      manifeste: z.string(),
+      services: z
+        .array(
+          z.object({
+            titre: z.string(),
+            slogan: z.string().nullish(),
+            description: z.string().nullish(),
+            prestations: z.array(z.string()).default([]),
+          }),
+        )
+        .default([]),
+      boutonServices: z.object({ libelle: z.string(), lien: z.string() }).nullish(),
+      article: z
+        .object({
+          surtitre: z.string().nullish(),
+          titre: z.string().nullish(),
+          lien: z.string().nullish(),
+          libelleBouton: z.string().nullish(),
+          image: z.object({ image: image().nullish(), alt: z.string().default("") }).nullish(),
+        })
+        .nullish(),
+      seo: seo(image),
+    }),
+});
+
+const reglages = defineCollection({
+  loader: singleton("reglages"),
+  schema: z.object({
+    descriptionParDefaut: z.string().nullish(),
+    email: z.string().nullish(),
+    linkedin: z.url().nullish(),
+    appel: z
+      .object({ titre: z.string().nullish(), bouton: z.string().nullish(), lien: z.string().nullish() })
+      .nullish(),
+    mentionEco: z.object({ texte: z.string().nullish(), lien: z.string().nullish() }).nullish(),
+  }),
+});
+
+export const collections = { realisations, reflexions, accueil, reglages };

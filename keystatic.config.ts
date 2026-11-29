@@ -10,7 +10,7 @@
  *  - si PUBLIC_KEYSTATIC_CLOUD_PROJECT est défini (ex. "jardin-public/site") :
  *    mode Keystatic Cloud (auth éditeurs, commits sur GitHub).
  */
-import { config, collection, fields } from "@keystatic/core";
+import { config, collection, singleton, fields } from "@keystatic/core";
 import { block, wrapper } from "@keystatic/core/content-components";
 
 // ─────────────────────────────────────────────────────────────
@@ -47,11 +47,12 @@ const imageAvecAlt = (label: string, collectionDir: string, required = false) =>
     { label },
   );
 
-/** Tags libres. */
-const tags = () =>
-  fields.array(fields.text({ label: "Tag" }), {
-    label: "Tags",
-    itemLabel: (props) => props.value || "Nouveau tag",
+/** Liste de libellés libres (tags, prestations…). */
+const tags = (label = "Tags", description?: string) =>
+  fields.array(fields.text({ label: "Libellé" }), {
+    label,
+    description,
+    itemLabel: (props) => props.value || "Nouveau libellé",
   });
 
 /** Bloc SEO commun à toutes les entrées. Vide = valeurs déduites du contenu. */
@@ -142,7 +143,9 @@ export default config({
       // TODO : ajouter le logo via `mark: () => <img … />` (passer le fichier en .tsx)
     },
     navigation: {
+      Pages: ["accueil"],
       Contenus: ["realisations", "reflexions"],
+      Site: ["reglages"],
     },
   },
 
@@ -161,9 +164,8 @@ export default config({
         }),
         client: fields.text({ label: "Client", validation: { length: { min: 1 } } }),
         annee: fields.integer({
-          label: "Année",
-          defaultValue: new Date().getFullYear(),
-          validation: { isRequired: true, min: 2000, max: 2100 },
+          label: "Année (facultatif)",
+          validation: { min: 2000, max: 2100 },
         }),
         chapo: fields.text({
           label: "Chapô",
@@ -188,10 +190,15 @@ export default config({
           },
         ),
         lien: fields.url({ label: "Lien vers le projet en ligne (facultatif)" }),
-        tags: tags(),
+        tags: tags("Prestations", "Affichées sous l’image (ex. « Direction Artistique », « Site vitrine »)."),
         misEnAvant: fields.checkbox({
           label: "Mettre en avant sur l’accueil",
           defaultValue: false,
+        }),
+        ordreAccueil: fields.integer({
+          label: "Ordre sur l’accueil (facultatif)",
+          description: "1 = en premier. Sans valeur, le projet passe après ceux qui en ont une.",
+          validation: { min: 1 },
         }),
         brouillon: brouillon(),
         seo: seo("realisations"),
@@ -237,6 +244,93 @@ export default config({
           options: { image: assets("reflexions") },
           components: composants,
         }),
+      },
+    }),
+  },
+  singletons: {
+    // ── Page d'accueil ─────────────────────────────────────────
+    accueil: singleton({
+      label: "Accueil",
+      path: "src/content/singletons/accueil",
+      format: { data: "yaml" },
+      schema: {
+        accroche: fields.text({
+          label: "Accroche sous le logo",
+          description: "Un retour à la ligne = un retour à la ligne à l’écran.",
+          multiline: true,
+        }),
+        manifeste: fields.text({
+          label: "Manifeste",
+          description: "Grande phrase d’introduction.",
+          multiline: true,
+          validation: { length: { min: 1 } },
+        }),
+        services: fields.array(
+          fields.object({
+            titre: fields.text({ label: "Titre", validation: { length: { min: 1 } } }),
+            slogan: fields.text({ label: "Phrase courte" }),
+            description: fields.text({
+              label: "Description (facultatif)",
+              description: "Vide = la ligne n’est pas dépliable et renvoie vers la page Services.",
+              multiline: true,
+            }),
+            prestations: tags("Prestations (facultatif)"),
+          }),
+          {
+            label: "Services",
+            itemLabel: (props) => props.fields.titre.value || "Service",
+          },
+        ),
+        boutonServices: fields.object(
+          {
+            libelle: fields.text({ label: "Texte du bouton", defaultValue: "Explorez nos services" }),
+            lien: fields.text({ label: "Lien", defaultValue: "/services/" }),
+          },
+          { label: "Bouton sous les services" },
+        ),
+        article: fields.object(
+          {
+            surtitre: fields.text({ label: "Surtitre", defaultValue: "Article" }),
+            titre: fields.text({ label: "Titre", multiline: true }),
+            lien: fields.text({ label: "Lien", description: "Ex. /reflexions/mon-article/" }),
+            libelleBouton: fields.text({ label: "Texte du bouton", defaultValue: "Lire" }),
+            image: imageAvecAlt("Image", "accueil"),
+          },
+          { label: "Article mis en avant" },
+        ),
+        seo: seo("accueil"),
+      },
+    }),
+
+    // ── Réglages du site (pied de page, contact) ───────────────
+    reglages: singleton({
+      label: "Réglages du site",
+      path: "src/content/singletons/reglages",
+      format: { data: "yaml" },
+      schema: {
+        descriptionParDefaut: fields.text({
+          label: "Meta description par défaut",
+          description: "Utilisée quand une page n’en a pas.",
+          multiline: true,
+          validation: { length: { max: 170 } },
+        }),
+        email: fields.text({ label: "E-mail de contact" }),
+        linkedin: fields.url({ label: "Page LinkedIn (facultatif)" }),
+        appel: fields.object(
+          {
+            titre: fields.text({ label: "Titre", multiline: true }),
+            bouton: fields.text({ label: "Texte du bouton", defaultValue: "Contactez-nous" }),
+            lien: fields.text({ label: "Lien du bouton", defaultValue: "/cultivons-ensemble/" }),
+          },
+          { label: "Encart « Cultivons ensemble » (pied de page)" },
+        ),
+        mentionEco: fields.object(
+          {
+            texte: fields.text({ label: "Phrase", multiline: true }),
+            lien: fields.text({ label: "Lien « Découvrir pourquoi »", defaultValue: "/eco-conception/" }),
+          },
+          { label: "Mention éco-conception (pied de page)" },
+        ),
       },
     }),
   },

@@ -1,0 +1,36 @@
+---
+import Monogramme from "../assets/marque/monogramme-escargot.svg";
+---
+
+<header class="entete conteneur">
+  <a href="/" class="entete__logo" aria-label="Jardin Public — accueil">
+    <Monogramme aria-hidden="true" />
+  </a>
+  <!-- Le menu complet est dans le pied de page : ce lien y descend, sans JavaScript. -->
+  <a href="#menu" class="bouton bouton--sombre entete__menu">
+    Menu
+  </a>
+</header>
+
+<style>
+  .entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-start: 2.4rem;
+  }
+
+  .entete__logo {
+    color: var(--couleur-encre);
+
+    & svg {
+      inline-size: 3.7rem;
+    }
+  }
+
+  .entete__menu {
+    min-inline-size: 6.1rem;
+    font-size: var(--texte-xs);
+    text-transform: uppercase;
+  }
+</style>

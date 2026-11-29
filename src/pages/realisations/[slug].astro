@@ -22,29 +22,29 @@ const og = await getImage({ src: data.seo.image ?? data.couverture.image, width:
   ogImage={og.src}
   noindex={data.seo.noindex}
 >
-  <article>
-    <h1>{data.titre}</h1>
-    <p>
-      {data.client} · {data.annee}
-    </p>
-    <Image src={data.couverture.image} alt={data.couverture.alt} widths={[640, 1024, 1600]} sizes="100vw" />
-    <Content />
-    {data.galerie.length > 0 && (
-      <section aria-label="Galerie">
-        {data.galerie.map((item) => (
-          <figure>
-            <Image src={item.image} alt={item.alt} width={1024} loading="lazy" />
-            {item.legende && <figcaption>{item.legende}</figcaption>}
-          </figure>
-        ))}
-      </section>
-    )}
-    {data.lien && (
-      <p>
-        <a href={data.lien} rel="noopener">
-          Voir le projet en ligne
-        </a>
-      </p>
-    )}
-  </article>
+  <div class="page conteneur">
+    <article>
+      <h1>{data.titre}</h1>
+      <p>{[data.client, data.annee].filter(Boolean).join(" · ")}</p>
+      <Image src={data.couverture.image} alt={data.couverture.alt} widths={[640, 1024, 1600]} sizes="100vw" />
+      <Content />
+      {data.galerie.length > 0 && (
+        <section aria-label="Galerie">
+          {data.galerie.map((item) => (
+            <figure>
+              <Image src={item.image} alt={item.alt} width={1024} loading="lazy" />
+              {item.legende && <figcaption>{item.legende}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )}
+      {data.lien && (
+        <p>
+          <a href={data.lien} rel="noopener">
+            Voir le projet en ligne
+          </a>
+        </p>
+      )}
+    </article>
+  </div>
 </BaseLayout>
