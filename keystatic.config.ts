@@ -1,0 +1,243 @@
+/**
+ * Keystatic — modèle de contenu du site Jardin Public
+ *
+ * Collections : Réalisations (portfolio) · Réflexions (blog)
+ * 1 fichier .mdoc = 1 projet / 1 article, versionné dans Git.
+ *
+ * Stockage :
+ *  - par défaut `local` : l'admin (/keystatic, en `npm run dev`) écrit directement
+ *    dans src/content/ ; on committe ensuite.
+ *  - si PUBLIC_KEYSTATIC_CLOUD_PROJECT est défini (ex. "jardin-public/site") :
+ *    mode Keystatic Cloud (auth éditeurs, commits sur GitHub).
+ */
+import { config, collection, fields } from "@keystatic/core";
+import { block, wrapper } from "@keystatic/core/content-components";
+
+// ─────────────────────────────────────────────────────────────
+// Stockage
+// ─────────────────────────────────────────────────────────────
+const cloudProject = import.meta.env.PUBLIC_KEYSTATIC_CLOUD_PROJECT as string | undefined;
+
+// ─────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────
+
+/** Dossiers d'images : dans src/assets → optimisées par Astro (AVIF/WebP, responsive). */
+const assets = (collectionDir: string) => ({
+  directory: `src/assets/${collectionDir}`,
+  // chemin relatif depuis src/content/<collection>/<slug>.mdoc
+  publicPath: `../../assets/${collectionDir}/`,
+});
+
+/** Image + texte alternatif (accessibilité = non négociable). */
+const imageAvecAlt = (label: string, collectionDir: string, required = false) =>
+  fields.object(
+    {
+      image: fields.image({
+        label: "Fichier",
+        ...assets(collectionDir),
+        validation: { isRequired: required },
+      }),
+      alt: fields.text({
+        label: "Texte alternatif",
+        description:
+          "Décrire l'image pour les personnes qui ne la voient pas. Laisser vide si purement décorative.",
+      }),
+    },
+    { label },
+  );
+
+/** Tags libres. */
+const tags = () =>
+  fields.array(fields.text({ label: "Tag" }), {
+    label: "Tags",
+    itemLabel: (props) => props.value || "Nouveau tag",
+  });
+
+/** Bloc SEO commun à toutes les entrées. Vide = valeurs déduites du contenu. */
+const seo = (collectionDir: string) =>
+  fields.object(
+    {
+      titre: fields.text({
+        label: "Meta titre",
+        description: "Idéalement ≤ 60 caractères. Vide = titre de la page.",
+        validation: { length: { max: 70 } },
+      }),
+      description: fields.text({
+        label: "Meta description",
+        description: "Idéalement 120–160 caractères. Vide = extrait / chapô.",
+        multiline: true,
+        validation: { length: { max: 170 } },
+      }),
+      image: fields.image({
+        label: "Image de partage (Open Graph)",
+        description: "1200 × 630 px conseillé. Vide = image de couverture.",
+        ...assets(collectionDir),
+      }),
+      noindex: fields.checkbox({
+        label: "Ne pas indexer cette page",
+        defaultValue: false,
+      }),
+    },
+    { label: "SEO" },
+  );
+
+const brouillon = () =>
+  fields.checkbox({
+    label: "Brouillon",
+    description: "Un brouillon n'est pas publié sur le site en ligne.",
+    defaultValue: false,
+  });
+
+// ─────────────────────────────────────────────────────────────
+// Blocs custom de l'éditeur (rendus côté site via markdoc.config.mjs)
+// ─────────────────────────────────────────────────────────────
+const composants = {
+  citation: wrapper({
+    label: "Citation",
+    description: "Citation mise en avant, avec son auteur·ice.",
+    schema: {
+      auteur: fields.text({ label: "Auteur·ice" }),
+      source: fields.text({ label: "Source (facultatif)" }),
+    },
+  }),
+  encadre: wrapper({
+    label: "Encadré",
+    description: "Note, conseil ou point de vigilance.",
+    schema: {
+      ton: fields.select({
+        label: "Type",
+        options: [
+          { label: "Note", value: "note" },
+          { label: "Astuce", value: "astuce" },
+          { label: "Attention", value: "attention" },
+        ],
+        defaultValue: "note",
+      }),
+      titre: fields.text({ label: "Titre (facultatif)" }),
+    },
+  }),
+  chiffre: block({
+    label: "Chiffre clé",
+    description: "Un chiffre fort et sa légende (ex. « −80 % » / « de poids de page »).",
+    schema: {
+      valeur: fields.text({ label: "Valeur", validation: { length: { min: 1 } } }),
+      legende: fields.text({ label: "Légende", validation: { length: { min: 1 } } }),
+    },
+  }),
+};
+
+// ─────────────────────────────────────────────────────────────
+// Config
+// ─────────────────────────────────────────────────────────────
+export default config({
+  storage: cloudProject ? { kind: "cloud" } : { kind: "local" },
+  ...(cloudProject ? { cloud: { project: cloudProject } } : {}),
+
+  locale: "fr-FR",
+
+  ui: {
+    brand: {
+      name: "Jardin Public",
+      // TODO : ajouter le logo via `mark: () => <img … />` (passer le fichier en .tsx)
+    },
+    navigation: {
+      Contenus: ["realisations", "reflexions"],
+    },
+  },
+
+  collections: {
+    // ── Réalisations (portfolio) ───────────────────────────────
+    realisations: collection({
+      label: "Réalisations",
+      slugField: "titre",
+      path: "src/content/realisations/*",
+      format: { contentField: "description" },
+      columns: ["titre", "client", "annee"],
+      schema: {
+        titre: fields.slug({
+          name: { label: "Titre du projet", validation: { length: { min: 1 } } },
+          slug: { label: "Adresse (slug)", description: "Utilisée dans l’URL : /realisations/<slug>" },
+        }),
+        client: fields.text({ label: "Client", validation: { length: { min: 1 } } }),
+        annee: fields.integer({
+          label: "Année",
+          defaultValue: new Date().getFullYear(),
+          validation: { isRequired: true, min: 2000, max: 2100 },
+        }),
+        chapo: fields.text({
+          label: "Chapô",
+          description: "Une à deux phrases, affichées sur la liste des réalisations.",
+          multiline: true,
+          validation: { length: { max: 280 } },
+        }),
+        couverture: imageAvecAlt("Image de couverture", "realisations", true),
+        galerie: fields.array(
+          fields.object({
+            image: fields.image({
+              label: "Image",
+              ...assets("realisations"),
+              validation: { isRequired: true },
+            }),
+            alt: fields.text({ label: "Texte alternatif" }),
+            legende: fields.text({ label: "Légende (facultatif)" }),
+          }),
+          {
+            label: "Galerie",
+            itemLabel: (props) => props.fields.legende.value || props.fields.alt.value || "Image",
+          },
+        ),
+        lien: fields.url({ label: "Lien vers le projet en ligne (facultatif)" }),
+        tags: tags(),
+        misEnAvant: fields.checkbox({
+          label: "Mettre en avant sur l’accueil",
+          defaultValue: false,
+        }),
+        brouillon: brouillon(),
+        seo: seo("realisations"),
+        description: fields.markdoc({
+          label: "Description du projet",
+          options: { image: assets("realisations") },
+          components: composants,
+        }),
+      },
+    }),
+
+    // ── Réflexions (blog) ──────────────────────────────────────
+    reflexions: collection({
+      label: "Réflexions",
+      slugField: "titre",
+      path: "src/content/reflexions/*",
+      format: { contentField: "contenu" },
+      entryLayout: "content",
+      columns: ["titre", "date"],
+      schema: {
+        titre: fields.slug({
+          name: { label: "Titre", validation: { length: { min: 1 } } },
+          slug: { label: "Adresse (slug)", description: "Utilisée dans l’URL : /reflexions/<slug>" },
+        }),
+        date: fields.date({
+          label: "Date de publication",
+          defaultValue: { kind: "today" },
+          validation: { isRequired: true },
+        }),
+        auteur: fields.text({ label: "Auteur·ice", defaultValue: "Jardin Public" }),
+        extrait: fields.text({
+          label: "Extrait",
+          description: "Résumé affiché sur la liste des réflexions (≈ 2 phrases).",
+          multiline: true,
+          validation: { length: { min: 1, max: 300 } },
+        }),
+        image: imageAvecAlt("Image principale", "reflexions"),
+        tags: tags(),
+        brouillon: brouillon(),
+        seo: seo("reflexions"),
+        contenu: fields.markdoc({
+          label: "Contenu",
+          options: { image: assets("reflexions") },
+          components: composants,
+        }),
+      },
+    }),
+  },
+});

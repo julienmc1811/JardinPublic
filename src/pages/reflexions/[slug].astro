@@ -1,0 +1,37 @@
+---
+import { render } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getReflexions } from "../../lib/contenu";
+
+export async function getStaticPaths() {
+  const reflexions = await getReflexions();
+  return reflexions.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+
+const ogSrc = data.seo.image ?? data.image?.image;
+const og = ogSrc ? await getImage({ src: ogSrc, width: 1200, format: "jpg" }) : undefined;
+---
+
+<BaseLayout
+  title={data.seo.titre || data.titre}
+  description={data.seo.description || data.extrait}
+  ogImage={og?.src}
+  noindex={data.seo.noindex}
+>
+  <article>
+    <h1>{data.titre}</h1>
+    <p>
+      <time datetime={data.date.toISOString().slice(0, 10)}>{fmt.format(data.date)}</time> · {data.auteur}
+    </p>
+    {data.image?.image && (
+      <Image src={data.image.image} alt={data.image.alt} widths={[640, 1024, 1600]} sizes="100vw" />
+    )}
+    <Content />
+  </article>
+</BaseLayout>

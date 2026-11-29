@@ -1,0 +1,19 @@
+---
+interface Props {
+  auteur?: string;
+  source?: string;
+}
+const { auteur, source } = Astro.props;
+---
+
+<figure class="citation">
+  <blockquote>
+    <slot />
+  </blockquote>
+  {auteur && (
+    <figcaption>
+      — {auteur}
+      {source && <cite>, {source}</cite>}
+    </figcaption>
+  )}
+</figure>
