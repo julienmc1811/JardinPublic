@@ -33,7 +33,7 @@ Cahier des charges et avancement : document `site-jardin-public.md` du projet Cl
 - Accessibilité : texte alternatif sur les images, HTML sémantique.
 - Les schémas de `src/content.config.ts` doivent rester alignés sur `keystatic.config.ts`.
 - Vercel : les déploiements automatiques sont coupés (`vercel.json`) ; l'ancien placeholder SvelteKit
-  est archivé sous le tag `archive/sveltekit-coming-soon`.
+  reste consultable dans l'historique Git (commit `201eb2e`).
 
 ## Conventions de code
 
