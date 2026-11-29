@@ -1,0 +1,112 @@
+---
+/**
+ * Grille de réalisations en 3 colonnes de hauteurs libres, calculée au build (aucun JavaScript côté visiteur).
+ * Répartition prévisible pour les éditeurs : projets 1, 2, 3 en haut des colonnes 1, 2, 3 ; puis 4, 5, 6 dessous, etc.
+ * Sur mobile, les colonnes s'effacent et l'ordre d'origine est rétabli (propriété `order`).
+ */
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  projets: CollectionEntry<"realisations">[];
+}
+
+const { projets } = Astro.props;
+
+// Largeurs relatives des colonnes, reprises de la maquette (415 / 510 / 467 px)
+const largeurs = [0.89, 1.09, 1];
+const colonnes: { projet: CollectionEntry<"realisations">; ordre: number }[][] = [[], [], []];
+projets.forEach((projet, ordre) => {
+  colonnes[ordre % 3].push({ projet, ordre });
+});
+---
+
+<section class="realisations conteneur" aria-labelledby="realisations-titre">
+  <h2 id="realisations-titre" class="visuellement-cache">
+    Réalisations
+  </h2>
+  <div class="grille" style={`--colonnes: ${largeurs.map((l) => `${l}fr`).join(" ")}`}>
+    {colonnes.map((colonne) => (
+      <div class="grille__colonne">
+        {colonne.map(({ projet, ordre }) => (
+          <a href={`/realisations/${projet.id}/`} class="projet" style={`order: ${ordre}`}>
+            <Image
+              src={projet.data.couverture.image}
+              alt={projet.data.couverture.alt}
+              widths={[400, 600, 900, 1200]}
+              sizes="(min-width: 48rem) 32vw, 100vw"
+              loading="lazy"
+              class="projet__image"
+            />
+            <span class="projet__legende">
+              <span class="projet__titre">{projet.data.titre}</span>
+              {projet.data.tags.length > 0 && (
+                <span class="projet__prestations">
+                  {projet.data.tags.map((tag) => (
+                    <span>{tag}</span>
+                  ))}
+                </span>
+              )}
+            </span>
+          </a>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .grille {
+    display: grid;
+    grid-template-columns: var(--colonnes);
+    gap: 1.5625rem;
+    align-items: start;
+  }
+
+  .grille__colonne {
+    display: grid;
+    gap: clamp(2.5rem, 4vw, 4rem);
+  }
+
+  .projet {
+    display: grid;
+    gap: 1.1rem;
+    color: var(--texte-secondaire);
+    font-size: var(--texte-s);
+    line-height: 1.3;
+    text-decoration: none;
+
+    &:hover .projet__titre {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  .projet__image {
+    inline-size: 100%;
+    border-radius: var(--rayon-image);
+  }
+
+  .projet__legende {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espace-s);
+  }
+
+  .projet__prestations {
+    display: grid;
+    text-align: end;
+  }
+
+  @media (max-width: 48rem) {
+    .grille {
+      display: flex;
+      flex-direction: column;
+      gap: var(--espace-l);
+    }
+
+    .grille__colonne {
+      display: contents;
+    }
+  }
+</style>

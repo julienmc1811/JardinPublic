@@ -1,9 +1,13 @@
 ---
 /**
- * Gabarit de base — squelette sans design (la DA viendra à l'intégration front).
- * Gère déjà : lang, titre, meta description, canonical, Open Graph, noindex.
+ * Gabarit commun à toutes les pages : métadonnées (titre, description, canonical, Open Graph, noindex),
+ * polices auto-hébergées, en-tête et pied de page.
  */
 import "../styles/global.css";
+import { Font } from "astro:assets";
+import Entete from "../components/Entete.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import { getReglages } from "../lib/contenu";
 
 interface Props {
   title: string;
@@ -12,21 +16,18 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, ogImage, noindex = false } = Astro.props;
+const reglages = await getReglages();
+const {
+  title,
+  description = reglages?.descriptionParDefaut ?? undefined,
+  ogImage,
+  noindex = false,
+} = Astro.props;
 // En préprod (PUBLIC_SITE_ENV=preprod, défini par le workflow), aucune page n'est indexable.
 const robotsNoindex = noindex || import.meta.env.PUBLIC_SITE_ENV === "preprod";
 const siteName = "Jardin Public";
 const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-
-const nav = [
-  { href: "/", label: "Accueil" },
-  { href: "/nous/", label: "Nous" },
-  { href: "/reflexions/", label: "Réflexions" },
-  { href: "/realisations/", label: "Réalisations" },
-  { href: "/cultivons-ensemble/", label: "Cultivons ensemble" },
-];
-const current = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -40,6 +41,11 @@ const current = Astro.url.pathname;
     {robotsNoindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f0f0e4" />
+
+    <!-- Polices auto-hébergées : seule la police du texte courant est préchargée -->
+    <Font cssVariable="--font-dm-sans" preload />
+    <Font cssVariable="--font-averia" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
@@ -52,37 +58,13 @@ const current = Astro.url.pathname;
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#contenu">
+    <a class="lien-evitement" href="#contenu">
       Aller au contenu
     </a>
-    <header>
-      <a href="/" class="logo">
-        Jardin Public
-      </a>
-      <nav aria-label="Navigation principale">
-        <ul>
-          {nav.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={
-                  (item.href === "/" ? current === "/" : current.startsWith(item.href)) ? "page" : undefined
-                }
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-
+    <Entete />
     <main id="contenu">
       <slot />
     </main>
-
-    <footer>
-      <p>Ce site a été éco-conçu.</p>
-    </footer>
+    <PiedDePage />
   </body>
 </html>

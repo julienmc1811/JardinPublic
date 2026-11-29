@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import markdoc from "@astrojs/markdoc";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
@@ -21,6 +21,32 @@ export default defineConfig({
   build: {
     format: "directory", // /nous/index.html → URLs propres sur Apache
   },
+  // Polices auto-hébergées (sous-ensemble latin, WOFF2) : aucune requête vers un service tiers.
+  // Astro génère les @font-face, le préchargement et des polices de secours ajustées (moins de décalage à l'affichage).
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: "DM Sans",
+      cssVariable: "--font-dm-sans",
+      fallbacks: ["sans-serif"],
+      options: {
+        variants: [
+          { weight: "400 600", style: "normal", src: ["./src/assets/fonts/dm-sans-variable.woff2"] },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: "Averia Serif Libre",
+      cssVariable: "--font-averia",
+      fallbacks: ["serif"],
+      options: {
+        variants: [
+          { weight: "400", style: "normal", src: ["./src/assets/fonts/averia-serif-libre-regular.woff2"] },
+        ],
+      },
+    },
+  ],
   integrations: [
     markdoc(),
     sitemap({

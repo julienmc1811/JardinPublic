@@ -1,0 +1,71 @@
+---
+import LogoTypo from "../../assets/marque/logo-typo-svg.svg";
+
+interface Props {
+  accroche?: string | null;
+}
+
+const { accroche } = Astro.props;
+const lignes = accroche?.split("\n").filter(Boolean) ?? [];
+---
+
+<section class="hero conteneur">
+  <div class="hero__marque">
+    <h1>
+      <span class="visuellement-cache">Jardin Public</span>
+      <LogoTypo class="hero__logo" aria-hidden="true" />
+    </h1>
+    {lignes.length > 0 && (
+      <p class="hero__accroche">
+        {lignes.map((ligne, i) => (
+          <>
+            {i > 0 && <br />}
+            {ligne}
+          </>
+        ))}
+      </p>
+    )}
+  </div>
+  <a href="/eco-conception/" class="hero__eco lien-souligne">
+    Ce site a été éco-conçu
+  </a>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    justify-items: center;
+    gap: clamp(3rem, 7.5vw, 8rem);
+    padding-block-start: clamp(2rem, 2.9vw, 3rem);
+  }
+
+  /* Le logo et l'accroche partagent la même cellule : l'accroche se loge dans le creux du lettrage. */
+  .hero__marque {
+    display: grid;
+    inline-size: min(37rem, 82vw);
+    color: var(--couleur-encre);
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  .hero__logo {
+    inline-size: 100%;
+  }
+
+  .hero__accroche {
+    align-self: end;
+    justify-self: center;
+    margin-block-end: 5.5%;
+    translate: 14% 0;
+    color: var(--texte-secondaire);
+    font-size: var(--texte-m);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .hero__eco {
+    font-size: var(--texte-xs);
+  }
+</style>

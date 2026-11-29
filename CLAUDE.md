@@ -47,6 +47,23 @@ Cahier des charges et avancement : document `site-jardin-public.md` du projet Cl
   un service tiers (analytics, formulaire) ou une ressource externe.
 - Secrets GitHub : `INFOMANIAK_HOST`, `INFOMANIAK_USER`, `INFOMANIAK_PATH`, `INFOMANIAK_SSH_KEY`, `INFOMANIAK_KNOWN_HOSTS`.
 
+## Design system (maquette « home v1 »)
+
+- **Toutes les couleurs, tailles de texte, espacements et arrondis sont des variables dans `src/styles/global.css`.**
+  Ne jamais coder une couleur ou une taille en dur dans un composant.
+- Palette : crème `#f0f0e4` (fond), encre `#170600` (texte, fonds sombres), sauge `#a1a17f`, sauge claire `#b8b892`,
+  terracotta `#af7a50`.
+- Polices : **DM Sans** (texte, variable 400–600) et **Averia Serif Libre** (titres, Regular), auto-hébergées en WOFF2
+  latin dans `src/assets/fonts/`, déclarées dans `astro.config.mjs` (API Fonts d'Astro).
+- Échelle : `--texte-xs` 16 · `--texte-bouton` 17 · `--texte-s` 18 · `--texte-m` 24 · `--texte-l` 32 · `--titre-s` 36 ·
+  `--titre-l` 64 · `--titre-xl` 68 (px max, réduits sur mobile via `clamp()`).
+- Accessibilité : `--texte-secondaire` (sauge) ne fait que 2,3:1 sur crème — variante AA proposée `#6e6e51`.
+- Composants partagés : `Entete.astro`, `PiedDePage.astro` ; boutons = classes `.bouton .bouton--sombre|--clair`.
+- SVG importés comme composants (inline, `fill="currentColor"`). **Garder le `viewBox`** si on les optimise avec svgo
+  (sinon ils ne se redimensionnent plus).
+- Interactions sans JavaScript quand c'est possible : accordéon des services = `<details name="…">`,
+  bouton Menu = ancre vers `#menu` dans le pied de page.
+
 ## CSS
 
 - Aucun framework CSS (pas de Tailwind, Bootstrap…).

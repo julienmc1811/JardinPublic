@@ -1,0 +1,48 @@
+accroche: |-
+  Studio de création digitale
+  conscient et éthique
+manifeste: >-
+  Nous aidons à cultiver des présences singulières et engagées dans l’espace
+  public numérique, en conscience de leur impact sur le vivant.
+services:
+  - titre: Identité Visuelle
+    slogan: Un langage à votre image.
+    description: ""
+    prestations: []
+  - titre: Web
+    slogan: Une plateforme qui partage vos idées.
+    description: >-
+      Imaginer des expériences numériques singulières, intuitives et durables,
+      pensées autour de vos usages et de vos publics.
+    prestations:
+      - Stratégie digitale & UX
+      - Sites web & e-commerce
+      - Outils numériques sur mesure
+      - Développement & intégration
+      - Responsive design & accessibilité
+      - Maintenance & accompagnement
+  - titre: Communication
+    slogan: Tisser du lien avec votre public.
+    description: ""
+    prestations: []
+  - titre: Transmission
+    slogan: Vous donner les clefs de l’autonomie.
+    description: ""
+    prestations: []
+boutonServices:
+  libelle: Explorez nos services
+  lien: /services/
+article:
+  surtitre: Article
+  titre: Pour nous, le numérique est un prolongement du monde vivant.
+  lien: /reflexions/
+  libelleBouton: Lire
+  image:
+    image: ../../assets/accueil/fougere.jpg
+    alt: Crosses de fougère qui se déroulent en spirales vertes.
+seo:
+  titre: ""
+  description: >-
+    Studio de création digitale conscient et éthique : identité visuelle, sites
+    web éco-conçus, communication et transmission.
+  noindex: false

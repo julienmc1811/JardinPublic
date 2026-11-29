@@ -7,19 +7,19 @@ const realisations = await getRealisations();
 ---
 
 <BaseLayout title="Réalisations" description="Les projets accompagnés par Jardin Public.">
-  <h1>Réalisations</h1>
-  <ul>
-    {realisations.map(({ id, data }) => (
-      <li>
-        <a href={`/realisations/${id}/`}>
-          <Image src={data.couverture.image} alt={data.couverture.alt} width={640} loading="lazy" />
-          <h2>{data.titre}</h2>
-          <p>
-            {data.client} · {data.annee}
-          </p>
-          {data.chapo && <p>{data.chapo}</p>}
-        </a>
-      </li>
-    ))}
-  </ul>
+  <div class="page conteneur">
+    <h1>Réalisations</h1>
+    <ul>
+      {realisations.map(({ id, data }) => (
+        <li>
+          <a href={`/realisations/${id}/`}>
+            <Image src={data.couverture.image} alt={data.couverture.alt} width={640} loading="lazy" />
+            <h2>{data.titre}</h2>
+            <p>{[data.client, data.annee].filter(Boolean).join(" · ")}</p>
+            {data.chapo && <p>{data.chapo}</p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
 </BaseLayout>
