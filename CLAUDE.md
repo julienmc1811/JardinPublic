@@ -12,7 +12,7 @@ Cahier des charges et avancement : document `site-jardin-public.md` du projet Cl
 - **CMS** : Keystatic (contenu en `.mdoc` dans `src/content/`, admin sur `/keystatic` en `npm run dev` uniquement)
 - **Langage** : TypeScript
 - **Styles** : CSS maison, sans framework (pas de Tailwind) — base dans `src/styles/global.css`
-- **Déploiement** : GitHub Actions → SSH/rsync vers Infomaniak (à mettre en place)
+- **Déploiement** : GitHub Actions → SSH/rsync vers Infomaniak (`.github/workflows/deploy.yml`)
 
 ## Environnement
 
@@ -34,6 +34,18 @@ Cahier des charges et avancement : document `site-jardin-public.md` du projet Cl
 - Les schémas de `src/content.config.ts` doivent rester alignés sur `keystatic.config.ts`.
 - Vercel : les déploiements automatiques sont coupés (`vercel.json`) ; l'ancien placeholder SvelteKit
   reste consultable dans l'historique Git (commit `201eb2e`).
+
+## Déploiement
+
+- Push sur `main` → **préprod** `preprod.jardin-public.fr` (dossier `…/jardin-public-preprod`), non indexée :
+  `PUBLIC_SITE_ENV=preprod` → meta noindex sur toutes les pages, `robots.txt` bloquant, en-tête `X-Robots-Tag`.
+- **Production** `jardin-public.fr` (dossier `…/jardin-public`) : lancement manuel du workflow
+  (Actions → Déploiement → Run workflow → cible `production`).
+- `rsync --delete` remplace tout le contenu du dossier cible : ne jamais changer le garde-fou de chemin du workflow.
+- `public/.htaccess` : HTTPS, www → sans www, en-têtes de sécurité, cache, compression.
+  **La CSP n'autorise que des ressources du site lui-même** : l'adapter avant d'ajouter un script inline,
+  un service tiers (analytics, formulaire) ou une ressource externe.
+- Secrets GitHub : `INFOMANIAK_HOST`, `INFOMANIAK_USER`, `INFOMANIAK_PATH`, `INFOMANIAK_SSH_KEY`, `INFOMANIAK_KNOWN_HOSTS`.
 
 ## CSS
 
