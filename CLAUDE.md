@@ -11,7 +11,7 @@ Cahier des charges et avancement : document `site-jardin-public.md` du projet Cl
 - **Framework** : Astro (sortie 100 % statique, zéro JS par défaut, islands si besoin)
 - **CMS** : Keystatic (contenu en `.mdoc` dans `src/content/`, admin sur `/keystatic` en `npm run dev` uniquement)
 - **Langage** : TypeScript
-- **Styles** : à confirmer (Tailwind ou CSS maison) — base minimale dans `src/styles/global.css`
+- **Styles** : CSS maison, sans framework (pas de Tailwind) — base dans `src/styles/global.css`
 - **Déploiement** : GitHub Actions → SSH/rsync vers Infomaniak (à mettre en place)
 
 ## Environnement
@@ -34,6 +34,14 @@ Cahier des charges et avancement : document `site-jardin-public.md` du projet Cl
 - Les schémas de `src/content.config.ts` doivent rester alignés sur `keystatic.config.ts`.
 - Vercel : les déploiements automatiques sont coupés (`vercel.json`) ; l'ancien placeholder SvelteKit
   reste consultable dans l'historique Git (commit `201eb2e`).
+
+## CSS
+
+- Aucun framework CSS (pas de Tailwind, Bootstrap…).
+- Variables globales (couleurs, typo, espacements) en custom properties dans `src/styles/global.css`.
+- Styles propres à un composant dans son bloc `<style>` Astro (scopé par défaut).
+- CSS moderne natif : nesting, `clamp()`, propriétés logiques, `:where()` pour garder une spécificité basse.
+- Polices auto-hébergées uniquement (pas de CDN de polices).
 
 ## Conventions de code
 

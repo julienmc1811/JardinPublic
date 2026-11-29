@@ -1,4 +1,4 @@
-/* Base minimale — à remplacer par la DA (Tailwind ou CSS maison : point ouvert). */
+/* Base globale — CSS maison, sans framework. Les tokens de la DA viendront ici (custom properties). */
 *,
 *::before,
 *::after {
