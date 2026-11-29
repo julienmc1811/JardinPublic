@@ -1,0 +1,12 @@
+---
+interface Props {
+  valeur: string;
+  legende: string;
+}
+const { valeur, legende } = Astro.props;
+---
+
+<p class="chiffre">
+  <strong class="chiffre__valeur">{valeur}</strong>
+  <span class="chiffre__legende">{legende}</span>
+</p>

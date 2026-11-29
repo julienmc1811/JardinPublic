@@ -1,24 +1,43 @@
 # CLAUDE.md
 
+## Projet
+
+Site de l'agence **Jardin Public** (création de sites, DA, réseaux sociaux — démarche éthique et éco-responsable).
+Prod : `jardin-public.fr`, hébergement mutualisé **Infomaniak** (statique uniquement).
+Cahier des charges et avancement : document `site-jardin-public.md` du projet Claude « Jardin Public ».
+
 ## Stack
-- **Framework** : SvelteKit
+
+- **Framework** : Astro (sortie 100 % statique, zéro JS par défaut, islands si besoin)
+- **CMS** : Keystatic (contenu en `.mdoc` dans `src/content/`, admin sur `/keystatic` en `npm run dev` uniquement)
 - **Langage** : TypeScript
-- **Styles** : TailwindCSS
+- **Styles** : à confirmer (Tailwind ou CSS maison) — base minimale dans `src/styles/global.css`
+- **Déploiement** : GitHub Actions → SSH/rsync vers Infomaniak (à mettre en place)
 
 ## Environnement
-- **OS** : Windows
 
-## Projet
-Site de l'agence **Jardin Publique**
+- **OS** : Windows, VS Code
+- Node ≥ 22.12
 
-## Objectif
-Stack réutilisable pour plusieurs clients.
+## Commandes
 
-## Conventions
-- Composants nommés en **PascalCase**
-- Styles avec **Tailwind uniquement** (pas de CSS custom sauf cas exceptionnel)
+- `npm run dev` : site + admin Keystatic (http://127.0.0.1:4321/keystatic)
+- `npm run build` : `astro check` + build statique dans `dist/`
+- `npm run format` : Prettier
+
+## Règles
+
+- Le build de prod doit rester **100 % statique** : pas d'adapter serveur, pas de route `prerender = false`.
+- Éco-conception non négociable : JS minimal (islands, GSAP chargé à la demande), images via `astro:assets`
+  (dans `src/assets/`), polices auto-hébergées, respect de `prefers-reduced-motion`.
+- Accessibilité : texte alternatif sur les images, HTML sémantique.
+- Les schémas de `src/content.config.ts` doivent rester alignés sur `keystatic.config.ts`.
+- Vercel : les déploiements automatiques sont coupés (`vercel.json`) ; l'ancien placeholder SvelteKit
+  est archivé sous le tag `archive/sveltekit-coming-soon`.
 
 ## Conventions de code
-- Toujours utiliser des guillemets doubles `"` pour les chaînes de caractères JavaScript/TypeScript
-- Pour les textes français avec apostrophes dans le HTML Svelte, toujours utiliser `&apos;` ou des guillemets doubles `"`
+
+- Composants nommés en **PascalCase**
+- Toujours utiliser des guillemets doubles `"` pour les chaînes JavaScript/TypeScript (Prettier s'en charge)
 - Ne jamais utiliser de guillemets simples `'` pour délimiter une chaîne contenant du texte français
+- Textes et libellés de l'admin en français

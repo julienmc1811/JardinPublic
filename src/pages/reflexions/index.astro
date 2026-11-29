@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getReflexions } from "../../lib/contenu";
+
+const reflexions = await getReflexions();
+const fmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+---
+
+<BaseLayout title="Réflexions" description="Nos réflexions sur un numérique sobre, éthique et engagé.">
+  <h1>Réflexions</h1>
+  <ul>
+    {reflexions.map(({ id, data }) => (
+      <li>
+        <a href={`/reflexions/${id}/`}>
+          <h2>{data.titre}</h2>
+        </a>
+        <p>
+          <time datetime={data.date.toISOString().slice(0, 10)}>{fmt.format(data.date)}</time> · {data.auteur}
+        </p>
+        <p>{data.extrait}</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
